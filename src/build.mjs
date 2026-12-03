@@ -101,8 +101,9 @@ function head({ title: t, description, path, schema = [], preload = '', og = 'we
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Hasbey Karo Mermer, Kırıkkale">
 <meta name="twitter:card" content="summary_large_image">
-${meta}<link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+${meta}<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-96.png" sizes="96x96" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <link rel="preload" href="/assets/fonts/gilda-display-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
