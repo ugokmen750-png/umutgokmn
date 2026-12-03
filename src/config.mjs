@@ -24,6 +24,8 @@ export const site = {
     { name: 'Umut Timur', tel: '+905373121872', display: '0537 312 18 72' },
   ],
   lastmod: '2026-12-03',
+  // IndexNow (Bing/Yandex hızlı dizinleme). Anahtar gizli değildir: kökte <anahtar>.txt olarak yayınlanır.
+  indexNowKey: '35e508745969a525621c30a72a0a3151',
 };
 
 // Site bir alt klasörde yayınlanıyorsa (ör. GitHub Pages: kullanici.github.io/depo) iç linkler bu ön eki alır.

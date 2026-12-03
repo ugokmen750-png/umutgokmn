@@ -7,6 +7,7 @@ Kırıkkale'de mezar, mermer, karo, mutfak tezgahı, bordür taşı, andezit ve 
 
 - `src/config.mjs` — alan adı, telefonlar, ilçeler (tek yer)
 - `src/content.mjs` — sayfa metinleri
+- `src/blog.mjs` — blog / rehber yazıları (`/blog/`)
 - `src/build.mjs` — statik site üretici → `public/`
 - `src/textures.mjs` — taş dokusu görselleri (Perlin gürültüsü + ffmpeg ile WebP)
 - `public/` — yayınlanan site (GitHub Pages bu klasörü yayınlar)
@@ -28,6 +29,16 @@ güvenlik başlıkları (HSTS, CSP…), önbellek süreleri.
 Güncelleme: `npm run build` → `public/` içeriğini hPanel › Dosya Yöneticisi › `public_html` klasörüne
 yükle (tarayıcıdan yüklemede parça başına 10 MB sınırı olabilir; zip'i "Burada, mevcut dosyaların
 değiştirilmesi…" seçeneğiyle aç, sonra zip'i sil).
+
+### Blog ve dizinleme
+
+`/blog/` üst menüde yer almaz; alt bilgideki "Blog" bağlantısı, site haritası ve yazı içi linklerle
+bulunur, arama motorlarına tamamen açıktır (BlogPosting + BreadcrumbList yapısal verisi). Yeni yazı:
+`src/blog.mjs` içindeki `posts` dizisine ekle → `npm run build` → `public/blog/` ve `sitemap.xml` yüklenir.
+Fiyat, yıl, iş sayısı gibi doğrulanmamış iddia yazılmaz.
+
+Bing/Yandex için IndexNow anahtarı `src/config.mjs` → `indexNowKey` (kökte `<anahtar>.txt`). Yeni
+sayfalardan sonra URL listesi `https://api.indexnow.org/indexnow` adresine POST edilir.
 
 Eski GitHub Pages adresi (`ugokmen750-png.github.io/umutgokmn/…`) `gh-redirect/` sayfasıyla
 yeni alan adındaki aynı sayfaya yönlenir; Pages iş akışı yalnız bu klasörü yayınlar.

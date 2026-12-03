@@ -7,9 +7,10 @@ import { fileURLToPath } from 'node:url';
 import { site, base, districts, primaryPhone, waLink, geoStr, mapUrl, dirUrl, addressLine2 } from './config.mjs';
 import { services, photos, gallery, works, process as steps, homeFaq, corporate, collection, slides, quartz } from './content.mjs';
 import { brand, icon, swatch } from './svg.mjs';
+import { posts, blogUpdated } from './blog.mjs';
 
 const OUT = fileURLToPath(new URL('../public/', import.meta.url));
-const V = '20'; // önbellek kırıcı (css/js değişince artır)
+const V = '21'; // önbellek kırıcı (css/js değişince artır)
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const abs = (p) => site.url + p;
@@ -75,7 +76,7 @@ const crumbs = (items) => `<nav class="crumbs" aria-label="Sayfa yolu">${items.m
   (i === items.length - 1 ? `<span aria-current="page">${name}</span>` : `<a href="${href}">${name}</a><span aria-hidden="true">/</span>`)).join('')}</nav>`;
 
 // ---------- Baş ----------
-function head({ title: t, description, path, schema = [], preload = '' }) {
+function head({ title: t, description, path, schema = [], preload = '', og = 'website', meta = '' }) {
   return `<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -89,7 +90,7 @@ function head({ title: t, description, path, schema = [], preload = '' }) {
 <meta name="geo.placename" content="${site.city}">
 <meta name="geo.position" content="${site.geo.lat};${site.geo.lng}">
 <meta name="ICBM" content="${site.geo.lat}, ${site.geo.lng}">
-<meta property="og:type" content="website">
+<meta property="og:type" content="${og}">
 <meta property="og:locale" content="tr_TR">
 <meta property="og:site_name" content="${site.name}">
 <meta property="og:title" content="${esc(t)}">
@@ -100,7 +101,7 @@ function head({ title: t, description, path, schema = [], preload = '' }) {
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Hasbey Karo Mermer, Kırıkkale">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+${meta}<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
@@ -148,7 +149,7 @@ function header(active) {
         <li><a href="/iletisim/"${cur('iletisim')}>İletişim</a></li>
       </ul>
     </nav>
-    <a class="hdr__phone" href="${tel()}">${icon('phone')}<span>${primaryPhone.display}</span></a>
+    <a class="hdr__phone" href="${tel()}" aria-label="Ara: ${primaryPhone.display}">${icon('phone')}<span>${primaryPhone.display}</span></a>
     <button class="burger" type="button" aria-expanded="false" aria-controls="mobil-menu" aria-label="Menüyü aç"><span></span><span></span><span></span></button>
   </div>
   <div class="mnav" id="mobil-menu" hidden>
@@ -201,7 +202,7 @@ function footer() {
   </div>
   <div class="wrap ftr__bottom">
     <p>Copyright ${year} ${upper(site.name)} // Tüm hakları saklıdır.</p>
-    <p><a href="/kurumsal/">Kurumsal</a> · <a href="/projeler/">Projeler</a> · <a href="/iletisim/">İletişim</a></p>
+    <p><a href="/kurumsal/">Kurumsal</a> · <a href="/projeler/">Projeler</a> · <a href="/blog/">Blog</a> · <a href="/iletisim/">İletişim</a></p>
   </div>
 </footer>`;
 }
@@ -218,10 +219,10 @@ const lightbox = () => `<dialog class="lightbox" aria-label="Fotoğraf görünt�
   <figure><img alt=""><figcaption></figcaption></figure>
 </dialog>`;
 
-function layout({ key, title: t, description, path, schema, preload, body, dark = true }) {
+function layout({ key, title: t, description, path, schema, preload, body, dark = true, og, meta }) {
   return `<!doctype html>
 <html lang="tr" class="no-js">
-${head({ title: t, description, path, schema, preload })}
+${head({ title: t, description, path, schema, preload, og, meta })}
 <body class="p-${key}${dark ? ' has-dark-top' : ''}">
 <a class="skip" href="#icerik">İçeriğe geç</a>
 ${header(key)}
@@ -878,6 +879,137 @@ ${processBlock()}`;
   });
 }
 
+// ---------- Blog ----------
+// "Gizli" = üst menüde yok. Alt bilgi, site haritası ve yazı içi linklerle bulunur; arama motorlarına tamamen açık.
+const postPath = (p) => `/blog/${p.slug}/`;
+const postDate = (p) => p.date || blogUpdated;
+const isoTR = (d) => `${d}T09:00:00+03:00`; // Google: tarih + saat dilimi
+const trDate = (d) => new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(d + 'T00:00:00Z'));
+const plain = (html) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+const words = (p) => plain(p.body).split(' ').length;
+const readMin = (p) => Math.max(1, Math.round(words(p) / 200));
+const postImg = (p, opts = {}) => (p.image.photo ? img(photos[p.image.photo], opts) : pxImg(p.image.px, { alt: p.imageAlt || '', ...opts }));
+const postImgUrl = (p) => abs(p.image.photo ? photos[p.image.photo].src + '.webp' : `/assets/img/px/${p.image.px}.webp`);
+const postBg = (p) => (p.image.photo ? { photo: photos[p.image.photo] } : { px: p.image.px });
+const BIZ_REF = { '@type': 'HomeAndConstructionBusiness', '@id': BIZ_ID, name: site.name, url: abs('/'), logo: abs('/assets/img/logo-512.png') };
+
+const postCard = (p, h = 'h2') => `<li class="post-card reveal">
+  <a href="${postPath(p)}">
+    <span class="post-card__img">${postImg(p, { sizes: '(max-width: 600px) 92vw, (max-width: 1080px) 46vw, 380px' })}</span>
+    <span class="post-card__body">
+      <span class="post-card__cat">${p.category} · ${readMin(p)} dk okuma</span>
+      <${h} class="post-card__t">${p.title}</${h}>
+      <span class="post-card__ex">${p.excerpt}</span>
+      <span class="post-card__more">Yazıyı oku${icon('arrow')}</span>
+    </span>
+  </a>
+</li>`;
+
+function blogPage() {
+  const path = '/blog/';
+  const description = "Kırıkkale'de mezar, mermer, granit, traverten, karo, mutfak tezgâhı ve merdiven üzerine rehber yazılar: taş seçimi, ölçüler, bakım ve fiyatı etkileyenler.";
+  const body = `
+${pageBand({ trail: [['Anasayfa', '/'], ['Blog', path]], h1: 'Mermer ve doğal taş rehberi', lead: 'Mezar, mutfak tezgâhı, karo ve merdiven yaptırmadan önce en çok sorulan soruların yanıtları. Taş seçimi, ölçüler, bakım ve fiyatı etkileyen etkenler.', bg: { px: 'hero-merdiven' } })}
+<section class="sec sec--white">
+  <div class="wrap">
+    <ul class="posts">${posts.map((p) => postCard(p, 'h2')).join('')}</ul>
+  </div>
+</section>
+${ctaBand('Sorunuzu bize sorun', "Yazılarda yanıtını bulamadığınız bir konu mu var? Arayın ya da işin fotoğrafını WhatsApp'tan gönderin, birlikte bakalım.")}`;
+  return layout({
+    key: 'blog',
+    path,
+    title: 'Mermer, Mezar ve Karo Rehberi | Hasbey Karo Mermer Blog',
+    description,
+    schema: [graph(
+      {
+        '@type': 'Blog',
+        '@id': abs('/blog/#blog'),
+        name: 'Hasbey Karo Mermer – Mermer ve doğal taş rehberi',
+        description,
+        url: abs(path),
+        inLanguage: 'tr-TR',
+        isPartOf: { '@id': abs('/#site') },
+        publisher: BIZ_REF,
+        blogPost: posts.map((p) => ({ '@type': 'BlogPosting', headline: p.title, url: abs(postPath(p)), datePublished: isoTR(postDate(p)), image: postImgUrl(p) })),
+      },
+      crumbsLd([['Anasayfa', '/'], ['Blog', path]]),
+    )],
+    body,
+  });
+}
+
+function postPage(p) {
+  const path = postPath(p);
+  const date = postDate(p);
+  const rel = p.related.map((s) => posts.find((x) => x.slug === s)).filter(Boolean);
+  const svc = p.services.map((s) => services.find((x) => x.slug === s)).filter(Boolean);
+  const waText = `Merhaba, sitenizdeki "${p.title}" yazısını okudum, bilgi almak istiyorum.`;
+  const body = `
+${pageBand({ trail: [['Anasayfa', '/'], ['Blog', '/blog/'], [p.title, path]], h1: p.title, lead: p.excerpt, bg: postBg(p) })}
+<section class="sec sec--white">
+  <div class="wrap split">
+    <article class="prose post reveal">
+      <p class="post__meta"><span>${p.category}</span><time datetime="${date}">${trDate(date)}</time><span>${readMin(p)} dk okuma</span></p>
+      <figure class="prose__img post__img">${postImg(p, { sizes: '(max-width: 900px) 92vw, 720px', eager: true })}</figure>
+      ${p.body}
+    </article>
+    <aside class="side reveal">
+      <h3>Fiyat ve keşif</h3>
+      <p>İşin fotoğrafını ve yaklaşık ölçüsünü gönderin, ön bilgiyi hemen verelim.</p>
+      <a class="side__tel" href="${tel()}">${primaryPhone.display}</a>
+      <small class="side__name">${primaryPhone.name}</small>
+      ${waBtn('btn--dark btn--block', "WhatsApp'tan yazın", waText)}
+      ${svc.length ? `<p class="side__label">İlgili hizmetler</p>
+      <ul class="side__links">${svc.map((s) => `<li><a href="/${s.slug}/">${icon('arrow')}${s.nav}</a></li>`).join('')}</ul>` : ''}
+      <p class="side__label">Diğer yazılar</p>
+      <ul class="side__links">${rel.map((r) => `<li><a href="${postPath(r)}">${icon('arrow')}${r.title}</a></li>`).join('')}</ul>
+    </aside>
+  </div>
+</section>
+<section class="sec sec--cream">
+  <div class="wrap">
+    ${title({ k: 'Blog', h: 'Bunlar da ilginizi çekebilir', center: true })}
+    <ul class="posts">${rel.map((r) => postCard(r, 'h3')).join('')}</ul>
+    <div class="center-actions">${btn('btn--line', '/blog/', 'Tüm yazılar', { ic: 'arrow' })}</div>
+  </div>
+</section>
+${ctaBand(svc[0] ? `${svc[0].nav} için teklif alın` : undefined, undefined, waText)}`;
+  return layout({
+    key: 'blog-yazi',
+    path,
+    title: p.seoTitle || `${p.title} | ${site.name}`,
+    description: p.description,
+    og: 'article',
+    meta: `<meta property="article:published_time" content="${isoTR(date)}">
+<meta property="article:modified_time" content="${isoTR(p.updated || date)}">
+<meta property="article:section" content="${esc(p.category)}">
+`,
+    schema: [graph(
+      {
+        '@type': 'BlogPosting',
+        '@id': abs(path + '#yazi'),
+        headline: p.title,
+        description: p.description,
+        image: [postImgUrl(p)],
+        datePublished: isoTR(date),
+        dateModified: isoTR(p.updated || date),
+        author: BIZ_REF,
+        publisher: BIZ_REF,
+        mainEntityOfPage: abs(path),
+        url: abs(path),
+        inLanguage: 'tr-TR',
+        articleSection: p.category,
+        wordCount: words(p),
+        isPartOf: { '@id': abs('/blog/#blog') },
+        about: svc.map((s) => ({ '@type': 'Service', name: s.nav, url: abs(`/${s.slug}/`) })),
+      },
+      crumbsLd([['Anasayfa', '/'], ['Blog', '/blog/'], [p.title, path]]),
+    )],
+    body,
+  });
+}
+
 function notFoundPage() {
   const body = `
 ${pageBand({ trail: [['Anasayfa', '/'], ['Sayfa bulunamadı', '/404.html']], h1: 'Sayfa bulunamadı', lead: 'Aradığınız sayfa taşınmış ya da hiç var olmamış olabilir.', bg: { px: 'siyah-mermer' } })}
@@ -888,7 +1020,7 @@ ${pageBand({ trail: [['Anasayfa', '/'], ['Sayfa bulunamadı', '/404.html']], h1:
 
 // ---------- Yardımcı dosyalar ----------
 const sitemap = () => {
-  const urls = [['/', '1.0'], ...services.map((s) => [`/${s.slug}/`, '0.9']), ['/koleksiyon/', '0.8'], ...collection.map((m) => [`/koleksiyon/${m.slug}/`, '0.7']), ['/kuvars/', '0.8'], ...quartz.map((b) => [`/kuvars/${b.slug}/`, '0.7']), ['/kurumsal/', '0.6'], ['/projeler/', '0.7'], ['/iletisim/', '0.7']];
+  const urls = [['/', '1.0'], ...services.map((s) => [`/${s.slug}/`, '0.9']), ['/koleksiyon/', '0.8'], ...collection.map((m) => [`/koleksiyon/${m.slug}/`, '0.7']), ['/kuvars/', '0.8'], ...quartz.map((b) => [`/kuvars/${b.slug}/`, '0.7']), ['/kurumsal/', '0.6'], ['/projeler/', '0.7'], ['/iletisim/', '0.7'], ['/blog/', '0.6'], ...posts.map((p) => [postPath(p), '0.6'])];
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map(([p, pr]) => `  <url><loc>${abs(p)}</loc><lastmod>${site.lastmod}</lastmod><priority>${pr}</priority></url>`).join('\n')}
@@ -1013,9 +1145,13 @@ await put('kurumsal/index.html', corporatePage());
 for (const s of services) await put(`${s.slug}/index.html`, servicePage(s));
 await put('projeler/index.html', projectsPage());
 await put('iletisim/index.html', contactPage());
+await rm(OUT + 'blog', { recursive: true, force: true });
+await put('blog/index.html', blogPage());
+for (const p of posts) await put(`blog/${p.slug}/index.html`, postPage(p));
 await put('404.html', notFoundPage());
 await put('sitemap.xml', sitemap());
 await put('robots.txt', robots());
+if (site.indexNowKey) await put(`${site.indexNowKey}.txt`, site.indexNowKey);
 await put('site.webmanifest', manifest());
 await put('favicon.svg', favicon());
 // Sunucu ayar dosyaları yalnız kendi alan adında (kökte) anlamlı; GitHub Pages bunları okumaz.
@@ -1026,4 +1162,4 @@ if (!base) {
   await rm(OUT + '.htaccess', { force: true });
   await rm(OUT + '_headers', { force: true });
 }
-console.log(`Derlendi → ${OUT} (${services.length + collection.length + quartz.length + 7} sayfa)${base ? `, alt klasör: ${base}` : ''}`);
+console.log(`Derlendi → ${OUT} (${services.length + collection.length + quartz.length + posts.length + 8} sayfa)${base ? `, alt klasör: ${base}` : ''}`);
