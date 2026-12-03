@@ -918,8 +918,12 @@ ErrorDocument 404 /404.html
 
 <IfModule mod_rewrite.c>
   RewriteEngine On
-  RewriteCond %{HTTPS} off [OR]
+  # www'siz → www (tek adres)
   RewriteCond %{HTTP_HOST} !^www\\. [NC]
+  RewriteRule ^ https://www.${site.url.replace(/^https?:\/\/(www\.)?/, '')}%{REQUEST_URI} [L,R=301]
+  # http → https (Hostinger CDN arkasında X-Forwarded-Proto'ya da bakılır; yoksa döngü olur)
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !https
   RewriteRule ^ https://www.${site.url.replace(/^https?:\/\/(www\.)?/, '')}%{REQUEST_URI} [L,R=301]
 </IfModule>
 
@@ -930,8 +934,12 @@ ErrorDocument 404 /404.html
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
   Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
   Header always set Content-Security-Policy "${CSP}"
-  <FilesMatch "\\.(webp|png|jpg|svg|woff2)$">
+  <FilesMatch "\\.woff2$">
     Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+  # Görsel/video adları sürüm almıyor: güncellenince eskisi takılı kalmasın diye 30 gün
+  <FilesMatch "\\.(webp|png|jpg|svg|mp4)$">
+    Header set Cache-Control "public, max-age=2592000"
   </FilesMatch>
   <FilesMatch "\\.(css|js)$">
     Header set Cache-Control "public, max-age=2592000"
@@ -946,6 +954,7 @@ ErrorDocument 404 /404.html
 </IfModule>
 
 AddType image/webp .webp
+AddType video/mp4 .mp4
 AddType application/manifest+json .webmanifest
 `;
 

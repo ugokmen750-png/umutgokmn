@@ -19,9 +19,18 @@ npm run build        # public/ klasörünü üretir
 npm run serve        # http://localhost:5181
 ```
 
-Kendi alan adına geçerken `src/config.mjs` içindeki `url` değerini alan adıyla değiştirip
-`npm run build` çalıştırmak yeterli; iç linkler ve site haritası buna göre güncellenir.
-Apache/cPanel için `.htaccess`, Netlify/Cloudflare için `_headers` o zaman üretilir.
+## Yayın
+
+Site **Hostinger**'da yayında: <https://www.hasbeykaromermer.com> (`src/config.mjs` → `url`).
+`npm run build` kök alan adı için `.htaccess` üretir: http→https ve www'siz→www yönlendirmesi,
+güvenlik başlıkları (HSTS, CSP…), önbellek süreleri.
+
+Güncelleme: `npm run build` → `public/` içeriğini hPanel › Dosya Yöneticisi › `public_html` klasörüne
+yükle (tarayıcıdan yüklemede parça başına 10 MB sınırı olabilir; zip'i "Burada, mevcut dosyaların
+değiştirilmesi…" seçeneğiyle aç, sonra zip'i sil).
+
+Eski GitHub Pages adresi (`ugokmen750-png.github.io/umutgokmn/…`) `gh-redirect/` sayfasıyla
+yeni alan adındaki aynı sayfaya yönlenir; Pages iş akışı yalnız bu klasörü yayınlar.
 
 Site, yapay zekâ desteğiyle (Claude) hazırlanmıştır.
 

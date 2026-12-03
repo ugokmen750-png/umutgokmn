@@ -1,6 +1,6 @@
 // Tek yerden değişen işletme bilgileri. Alan adı değişirse sadece `url` güncellenir, sonra `node src/build.mjs`.
 export const site = {
-  url: 'https://ugokmen750-png.github.io/umutgokmn', // kendi alan adı gelince: 'https://www.<alanadi>.com'
+  url: 'https://www.hasbeykaromermer.com', // 2026-12-03: Hostinger (eski: https://ugokmen750-png.github.io/umutgokmn → gh-redirect/ yönlendirir)
   name: 'Hasbey Karo Mermer',
   short: 'Hasbey Mermer',
   city: 'Kırıkkale',
@@ -14,7 +14,7 @@ export const site = {
     { name: 'Hacı İsa Timur', tel: '+905436700017', display: '0543 670 00 17' },
     { name: 'Umut Timur', tel: '+905373121872', display: '0537 312 18 72' },
   ],
-  lastmod: '2026-11-24',
+  lastmod: '2026-12-03',
 };
 
 // Site bir alt klasörde yayınlanıyorsa (ör. GitHub Pages: kullanici.github.io/depo) iç linkler bu ön eki alır.

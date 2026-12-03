@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://ugokmen750-png.github.io/umutgokmn/sitemap.xml
+Sitemap: https://www.hasbeykaromermer.com/sitemap.xml
