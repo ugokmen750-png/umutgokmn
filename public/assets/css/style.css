@@ -158,6 +158,7 @@ h1, h2 { font-family: var(--serif); font-weight: 400; color: var(--ink); }
 .slide.is-active .slide__content > :nth-child(3) { transition-delay: .75s; }
 .slide.is-active .slide__content > :nth-child(4) { transition-delay: .95s; }
 .slide__kicker { margin: 0; font-weight: 500; font-family: var(--cond); font-size: 14px; font-weight: 500; letter-spacing: .45em; text-transform: uppercase; color: #e9dcc6; }
+.slide__brand { display: block; margin-bottom: 10px; font-size: 17px; letter-spacing: .32em; color: var(--gold-2); }
 .slide__title { margin: 18px 0 20px; font-family: var(--serif); font-size: clamp(42px, 7vw, 100px); line-height: 1.05; letter-spacing: .1em; text-transform: uppercase; text-shadow: 0 2px 30px rgba(0, 0, 0, .25); }
 .slide__text { max-width: 620px; margin-bottom: 34px; font-size: 18px; color: rgba(255, 255, 255, .9); }
 .slider__phones { position: absolute; z-index: 3; left: 30px; top: 50%; display: flex; align-items: center; gap: 22px; writing-mode: vertical-rl; transform: translateY(-50%) rotate(180deg); font-family: var(--cond); font-size: 15px; letter-spacing: .14em; }

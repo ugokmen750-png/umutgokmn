@@ -10,7 +10,7 @@ import { brand, icon, swatch } from './svg.mjs';
 import { posts, blogUpdated } from './blog.mjs';
 
 const OUT = fileURLToPath(new URL('../public/', import.meta.url));
-const V = '21'; // önbellek kırıcı (css/js değişince artır)
+const V = '22'; // önbellek kırıcı (css/js değişince artır)
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const abs = (p) => site.url + p;
@@ -263,7 +263,7 @@ const business = () => ({
     itemListElement: services.map((s) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: s.nav, url: abs(`/${s.slug}/`) } })),
   },
 });
-const website = () => ({ '@type': 'WebSite', '@id': abs('/#site'), url: abs('/'), name: site.name, inLanguage: 'tr-TR', publisher: { '@id': BIZ_ID } });
+const website = () => ({ '@type': 'WebSite', '@id': abs('/#site'), url: abs('/'), name: site.name, alternateName: ['Hasbey Mermer', 'hasbeykaromermer.com'], inLanguage: 'tr-TR', publisher: { '@id': BIZ_ID } });
 const faqLd = (list) => ({ '@type': 'FAQPage', mainEntity: list.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) });
 const crumbsLd = (items) => ({
   '@type': 'BreadcrumbList',
@@ -403,7 +403,7 @@ function homePage() {
     ${slides.map((s, i) => `<div class="slide${i === 0 ? ' is-active' : ''}" data-i="${i}" aria-hidden="${i === 0 ? 'false' : 'true'}">
       ${pxImg(s.px, { sizes: '100vw', eager: i === 0, hero: true, cls: 'slide__img', alt: '' })}
       <div class="slide__content">
-        ${i === 0 ? `<h1 class="slide__kicker">${s.kicker}</h1>` : `<p class="slide__kicker">${s.kicker}</p>`}
+        ${i === 0 ? `<h1 class="slide__kicker"><span class="slide__brand">${site.name}</span> ${s.kicker}</h1>` : `<p class="slide__kicker">${s.kicker}</p>`}
         <p class="slide__title">${s.title}</p>
         <p class="slide__text">${s.text}</p>
         ${btn('btn--ghost', s.link, s.linkText, { ic: 'arrow' })}
@@ -454,8 +454,8 @@ ${ctaBand()}`;
   return layout({
     key: 'home',
     path: '/',
-    title: 'Kırıkkale Mermer, Mezar ve Karo İşleri | Hasbey Karo Mermer',
-    description: "Kırıkkale'de mezar yapımı, mutfak tezgahı, karo imalatı, bordür taşı, andezit ve basamak işleri. Hasbey Karo Mermer'de ölçü, imalat ve montaj tek elden.",
+    title: 'Hasbey Karo Mermer | Kırıkkale Mermer, Mezar ve Karo İşleri',
+    description: "Hasbey Karo Mermer: Kırıkkale'de mezar, mutfak tezgahı, karo, bordür taşı, andezit ve basamak işleri. Ölçü, imalat ve montaj tek elden. 0546 801 95 65",
     preload: `<link rel="preload" as="image" href="/assets/img/px/${slides[0].px}-960.webp" imagesrcset="/assets/img/px/${slides[0].px}-960.webp 960w, /assets/img/px/${slides[0].px}.webp 1920w" imagesizes="100vw">\n`,
     schema: [graph(business(), website(), faqLd(homeFaq))],
     body,
