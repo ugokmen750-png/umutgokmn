@@ -4,12 +4,12 @@
 import { copyFile, mkdir, rm, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { site, base, districts, primaryPhone, waLink } from './config.mjs';
+import { site, base, districts, primaryPhone, waLink, geoStr, mapUrl, dirUrl, addressLine2 } from './config.mjs';
 import { services, photos, gallery, works, process as steps, homeFaq, corporate, collection, slides, quartz } from './content.mjs';
 import { brand, icon, swatch } from './svg.mjs';
 
 const OUT = fileURLToPath(new URL('../public/', import.meta.url));
-const V = '19'; // önbellek kırıcı (css/js değişince artır)
+const V = '20'; // önbellek kırıcı (css/js değişince artır)
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const abs = (p) => site.url + p;
@@ -87,6 +87,8 @@ function head({ title: t, description, path, schema = [], preload = '' }) {
 <meta name="format-detection" content="telephone=no">
 <meta name="geo.region" content="${site.regionCode}">
 <meta name="geo.placename" content="${site.city}">
+<meta name="geo.position" content="${site.geo.lat};${site.geo.lng}">
+<meta name="ICBM" content="${site.geo.lat}, ${site.geo.lng}">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="tr_TR">
 <meta property="og:site_name" content="${site.name}">
@@ -191,7 +193,8 @@ function footer() {
     <div>
       <h2 class="ftr__title">İletişim</h2>
       <ul class="ftr__contact">
-        <li>${icon('pin')}<span>Kırıkkale<br><small>${districts.filter((d) => d !== 'Merkez').join(', ')}</small></span></li>
+        <li>${icon('pin')}<a href="${mapUrl}" target="_blank" rel="noopener" aria-label="Adresi Google Haritalar'da aç">${site.address.street}<small>${addressLine2}</small></a></li>
+        <li>${icon('truck')}<span class="ftr__area">Hizmet bölgesi<small>Kırıkkale Merkez, ${districts.filter((d) => d !== 'Merkez').join(', ')}</small></span></li>
         ${site.phones.map((p) => `<li>${icon('phone')}<a href="${tel(p)}">${p.display}<small>${p.name}</small></a></li>`).join('')}
       </ul>
     </div>
@@ -246,7 +249,9 @@ const business = () => ({
   image: [abs(OG), abs(photos.mezarBeyaz.src + '.webp'), abs(photos.cesme.src + '.webp'), abs(photos.traverten.src + '.webp')],
   telephone: primaryPhone.tel,
   priceRange: '₺₺',
-  address: { '@type': 'PostalAddress', addressLocality: site.city, addressRegion: site.region, addressCountry: 'TR' },
+  address: { '@type': 'PostalAddress', streetAddress: `${site.address.street}, ${site.address.district}`, addressLocality: site.city, addressRegion: site.region, postalCode: site.address.postalCode, addressCountry: 'TR' },
+  geo: { '@type': 'GeoCoordinates', latitude: site.geo.lat, longitude: site.geo.lng },
+  hasMap: mapUrl,
   areaServed: [{ '@type': 'City', name: 'Kırıkkale' }, ...districts.filter((d) => d !== 'Merkez').map((d) => ({ '@type': 'AdministrativeArea', name: `${d}, Kırıkkale` }))],
   sameAs: [site.instagram],
   contactPoint: site.phones.map((p) => ({ '@type': 'ContactPoint', telephone: p.tel, contactType: 'customer service', name: p.name, areaServed: 'TR', availableLanguage: 'Turkish' })),
@@ -835,7 +840,10 @@ ${pageBand({ trail: [['Anasayfa', '/'], ['İletişim', '/iletisim/']], h1: 'İle
       ${kicker('Hasbey Karo Mermer')}
       <h2>Bize ulaşın</h2>
       <ul class="clist">
-        <li>${icon('pin')}<span><small>Bölge</small>Kırıkkale · Merkez ve 8 ilçe</span></li>
+        <li>${icon('pin')}<span><small>Adres</small><address class="clist__addr">${site.address.street}<br>${addressLine2}</address>
+          <span class="clist__acts">${btn('btn--dark btn--sm', dirUrl, 'Yol tarifi al', { ic: 'arrow', ext: true })}${btn('btn--line btn--sm', mapUrl, 'Haritada gör', { ic: 'pin', ext: true })}</span>
+          <small class="clist__code">Google artı kodu: ${site.address.plusCode} Kırıkkale · ${geoStr}</small></span></li>
+        <li>${icon('truck')}<span><small>Hizmet bölgesi</small>Kırıkkale Merkez ve 8 ilçe</span></li>
         ${site.phones.map((p) => `<li>${icon('phone')}<span><small>${p.name}</small><a href="${tel(p)}">${p.display}</a></span></li>`).join('')}
         <li>${icon('whatsapp')}<span><small>WhatsApp</small><a href="${waLink()}" target="_blank" rel="noopener">${primaryPhone.display}</a></span></li>
         <li>${icon('instagram')}<span><small>Instagram</small><a href="${site.instagram}" target="_blank" rel="noopener">${site.instagramHandle}</a></span></li>
@@ -860,7 +868,7 @@ ${processBlock()}`;
     key: 'iletisim',
     path: '/iletisim/',
     title: 'İletişim – Hasbey Karo Mermer Kırıkkale | Telefon ve WhatsApp',
-    description: 'Hasbey Karo Mermer Kırıkkale iletişim: 0546 801 95 65 (Uğur Timur), 0543 670 00 17 (Hacı İsa Timur), 0537 312 18 72 (Umut Timur). WhatsApp ile fiyat bilgisi.',
+    description: 'Hasbey Karo Mermer: Yenimahalle Mah., Kırşehir Yolu (D765) kenarı, Kırıkkale Merkez. Telefon 0546 801 95 65, WhatsApp, yol tarifi ve teklif formu.',
     schema: [graph(
       business(),
       { '@type': 'ContactPage', name: 'İletişim', url: abs('/iletisim/'), about: { '@id': BIZ_ID } },
