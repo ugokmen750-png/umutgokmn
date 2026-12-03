@@ -8,10 +8,14 @@
   // ---------- Header: kaydırınca beyaz zemin + yukarı çık düğmesi ilerlemesi ----------
   const header = document.querySelector('[data-header]');
   const totop = document.querySelector('.totop');
+  const actionbar = document.querySelector('.actionbar');
+  const hero = document.querySelector('[data-slider]');
   const CIRC = 113.1;
   const onScroll = () => {
     const y = window.scrollY;
     header?.classList.toggle('is-scrolled', y > 60);
+    // Telefondaki Ara/WhatsApp kutusu: giriş ekranı serbest kalsın, kaydırınca belirsin
+    actionbar?.classList.toggle('is-shown', y > (hero ? hero.offsetHeight * 0.55 : 160));
     if (totop) {
       const max = document.documentElement.scrollHeight - window.innerHeight;
       totop.classList.toggle('is-visible', y > 500);
@@ -23,18 +27,40 @@
   totop?.addEventListener('click', () => window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }));
 
   // ---------- Mobil menü ----------
+  // Sağdan kayan panel: açılırken önce görünür yapılır, sonra sınıfla kaydırılır; kapanınca geçiş bitince gizlenir.
   const burger = document.querySelector('.burger');
   const mnav = document.getElementById('mobil-menu');
+  let menuTimer = 0;
+  const isMenuOpen = () => burger?.getAttribute('aria-expanded') === 'true';
   const setMenu = (open) => {
-    if (!burger || !mnav) return;
+    if (!burger || !mnav || open === isMenuOpen()) return;
     burger.setAttribute('aria-expanded', String(open));
     burger.setAttribute('aria-label', open ? 'Menüyü kapat' : 'Menüyü aç');
-    mnav.hidden = !open;
-    header.classList.toggle('is-open', open);
+    root.classList.toggle('menu-open', open);
     document.body.style.overflow = open ? 'hidden' : '';
+    clearTimeout(menuTimer);
+    if (open) {
+      mnav.hidden = false;
+      requestAnimationFrame(() => requestAnimationFrame(() => mnav.classList.add('is-open')));
+      mnav.querySelector('.mnav__close')?.focus({ preventScroll: true });
+    } else {
+      mnav.classList.remove('is-open');
+      menuTimer = setTimeout(() => { mnav.hidden = true; }, reduce ? 0 : 480);
+    }
   };
-  burger?.addEventListener('click', () => setMenu(burger.getAttribute('aria-expanded') !== 'true'));
-  mnav?.addEventListener('click', (e) => { if (e.target.closest('a')) setMenu(false); });
+  burger?.addEventListener('click', () => setMenu(!isMenuOpen()));
+  mnav?.addEventListener('click', (e) => {
+    if (e.target === mnav || e.target.closest('.mnav__close')) { setMenu(false); burger.focus({ preventScroll: true }); return; }
+    if (e.target.closest('a')) setMenu(false);
+  });
+  // Tab tuşu panelin içinde döner (panel açıkken arkadaki sayfaya geçmez)
+  mnav?.addEventListener('keydown', (e) => {
+    if (e.key !== 'Tab') return;
+    const f = [...mnav.querySelectorAll('a[href], button')];
+    if (!f.length) return;
+    if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+    else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+  });
   window.addEventListener('resize', () => { if (window.innerWidth > 1080) setMenu(false); });
 
   // ---------- Açılır menüler (tıklama + klavye; fareyle CSS açar) ----------
@@ -49,7 +75,7 @@
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
     closeDrops();
-    if (burger?.getAttribute('aria-expanded') === 'true') { setMenu(false); burger.focus(); }
+    if (isMenuOpen()) { setMenu(false); burger.focus(); }
   });
 
   // ---------- Giriş slaytı ----------

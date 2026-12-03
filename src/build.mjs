@@ -10,7 +10,7 @@ import { brand, icon, swatch } from './svg.mjs';
 import { posts, blogUpdated } from './blog.mjs';
 
 const OUT = fileURLToPath(new URL('../public/', import.meta.url));
-const V = '22'; // önbellek kırıcı (css/js değişince artır)
+const V = '23'; // önbellek kırıcı (css/js değişince artır)
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const abs = (p) => site.url + p;
@@ -43,6 +43,12 @@ const SVC_VIS = {
 const svcImg = (s, opts = {}) => {
   const v = SVC_VIS[s.slug];
   return v.photo ? img(photos[v.photo], opts) : pxImg(v.px, { alt: v.alt, ...opts });
+};
+// Mobil menü küçük görseli: dekoratif (etiketi yanında yazılı), menü açılınca yüklenir
+const svcThumb = (s) => {
+  const v = SVC_VIS[s.slug];
+  const src = v.photo ? `${photos[v.photo].src}-520.webp` : `/assets/img/px/${v.px}-640.webp`;
+  return `<img src="${src}" width="120" height="120" alt="" loading="lazy" decoding="async">`;
 };
 const svcBg = (s) => { const v = SVC_VIS[s.slug]; return v.photo ? { photo: photos[v.photo] } : { px: v.px }; };
 
@@ -154,19 +160,27 @@ function header(active) {
     <button class="burger" type="button" aria-expanded="false" aria-controls="mobil-menu" aria-label="Menüyü aç"><span></span><span></span><span></span></button>
   </div>
   <div class="mnav" id="mobil-menu" hidden>
-    <div class="wrap mnav__in">
+    <div class="mnav__panel" role="dialog" aria-modal="true" aria-label="Menü">
+      <div class="mnav__top">
+        ${brand('mb')}
+        <button class="mnav__close" type="button" aria-label="Menüyü kapat">${icon('close')}</button>
+      </div>
       <ul class="mnav__main">
-        <li><a href="/">Anasayfa</a></li>
-        <li><a href="/kurumsal/">Kurumsal</a></li>
-        <li><a href="/koleksiyon/">Koleksiyon</a></li>
-        <li><a href="/kuvars/">Kuvars markaları</a></li>
-        <li><a href="/projeler/">Projeler</a></li>
-        <li><a href="/iletisim/">İletişim</a></li>
+        ${[['/', 'Anasayfa', active === 'home'], ['/kurumsal/', 'Kurumsal', active === 'kurumsal'], ['/koleksiyon/', 'Koleksiyon', inCol], ['/kuvars/', 'Kuvars markaları', inQ], ['/projeler/', 'Projeler', active === 'projeler'], ['/blog/', 'Blog', active === 'blog' || active === 'blog-yazi'], ['/iletisim/', 'İletişim', active === 'iletisim']]
+          .map(([href, label, on], i) => `<li style="--i:${i}"><a href="${href}"${on ? ' aria-current="page"' : ''}>${label}${icon('arrow')}</a></li>`).join('')}
       </ul>
       <p class="mnav__label">Hizmetler</p>
-      <ul class="mnav__sub">${services.map((s) => `<li><a href="/${s.slug}/">${s.nav}</a></li>`).join('')}</ul>
-      <p class="mnav__label">Telefon</p>
-      <ul class="mnav__sub">${site.phones.map((p) => `<li><a href="${tel(p)}">${p.display} <small>${p.name}</small></a></li>`).join('')}</ul>
+      <ul class="mnav__svc">
+        ${services.map((s, i) => `<li style="--i:${i + 7}"><a href="/${s.slug}/"${s.slug === active ? ' aria-current="page"' : ''}>${svcThumb(s)}<span>${s.nav}</span></a></li>`).join('')}
+      </ul>
+      <div class="mnav__contact">
+        <a class="mnav__phone" href="${tel()}"><small>${primaryPhone.name}</small>${primaryPhone.display}</a>
+        <div class="mnav__acts">
+          <a class="mnav__btn mnav__btn--wa" href="${waLink()}" target="_blank" rel="noopener">${icon('whatsapp')}WhatsApp</a>
+          <a class="mnav__btn" href="${dirUrl}" target="_blank" rel="noopener">${icon('pin')}Yol tarifi</a>
+        </div>
+        <ul class="mnav__phones">${site.phones.slice(1).map((p) => `<li><a href="${tel(p)}">${p.display}<small>${p.name}</small></a></li>`).join('')}</ul>
+      </div>
     </div>
   </div>
 </header>`;
@@ -211,8 +225,8 @@ function footer() {
 const floaters = () => `<a class="wa-float" href="${waLink()}" target="_blank" rel="noopener" aria-label="WhatsApp ile yazın">${icon('whatsapp')}</a>
 <button class="totop" type="button" aria-label="Sayfanın başına dön"><svg viewBox="0 0 40 40" aria-hidden="true"><circle class="totop__track" cx="20" cy="20" r="18"/><circle class="totop__bar" cx="20" cy="20" r="18"/></svg>${icon('arrow', 'i totop__ic')}</button>
 <div class="actionbar" aria-label="Hızlı iletişim">
-  <a href="${tel()}">${icon('phone')}<span>Ara</span></a>
-  <a href="${waLink()}" target="_blank" rel="noopener" class="actionbar__wa">${icon('whatsapp')}<span>WhatsApp</span></a>
+  <a class="actionbar__call" href="${tel()}" aria-label="Ara: ${primaryPhone.display}"><span class="actionbar__ic">${icon('phone')}</span><span class="actionbar__txt"><small>Hemen arayın</small>${primaryPhone.display}</span></a>
+  <a class="actionbar__wa" href="${waLink()}" target="_blank" rel="noopener">${icon('whatsapp')}<span>WhatsApp</span></a>
 </div>`;
 
 const lightbox = () => `<dialog class="lightbox" aria-label="Fotoğraf görüntüleyici">
