@@ -37,6 +37,9 @@ bulunur, arama motorlarına tamamen açıktır (BlogPosting + BreadcrumbList yap
 `src/blog.mjs` içindeki `posts` dizisine ekle → `npm run build` → `public/blog/` ve `sitemap.xml` yüklenir.
 Fiyat, yıl, iş sayısı gibi doğrulanmamış iddia yazılmaz.
 
+Google Search Console: alan adı mülkü (`hasbeykaromermer.com`), DNS TXT kaydıyla doğrulandı;
+site haritası gönderildi. DNS'teki `google-site-verification` TXT kaydı silinmemeli.
+
 Bing/Yandex için IndexNow anahtarı `src/config.mjs` → `indexNowKey` (kökte `<anahtar>.txt`). Yeni
 sayfalardan sonra URL listesi `https://api.indexnow.org/indexnow` adresine POST edilir.
 
