@@ -453,6 +453,11 @@ details[open] .faq__ic::after { transform: rotate(0deg); }
 .ftr__area { display: flex; flex-direction: column; color: #e6e6e6; font-family: var(--cond); font-size: 18px; letter-spacing: .06em; }
 .ftr__bottom { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding-top: 22px; padding-bottom: 24px; border-top: 1px solid #262626; font-family: var(--cond); font-size: 14px; letter-spacing: .1em; }
 .ftr__bottom a:hover { color: var(--gold-2); }
+/* Algow imzası: koyu altbilginin altında beyaz ince şerit (erkec.com.tr ile aynı bileşen; metin rengi AA kontrastı için biraz koyu) */
+.algow-credit-wrap { width: 100%; padding: 15px 16px 14px; text-align: center; line-height: 1; background: #fff; }
+.algow-credit { display: inline-flex; align-items: center; gap: 9px; font: 600 10px/1 system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; letter-spacing: .22em; text-transform: uppercase; color: #767676; text-decoration: none; transition: color .25s; }
+.algow-credit:hover { color: #262626; }
+.algow-credit img { display: block; width: auto; height: 15px; }
 
 /* ---------- Sabit düğmeler ---------- */
 .wa-float { position: fixed; z-index: 70; left: 24px; bottom: 24px; display: grid; place-items: center; width: 58px; height: 58px; border-radius: 50%; background: #25d366; color: #fff; box-shadow: 0 10px 30px -8px rgba(37, 211, 102, .6); transition: transform .3s var(--ease); }
@@ -645,7 +650,7 @@ html.is-locked { overflow: hidden; }
   .slide__content { padding: 0 24px; }
   .band-head { flex-direction: column; align-items: flex-start; }
   .carousel__nav { margin: -20px 0 26px; }
-  .ftr__bottom { padding-bottom: calc(100px + env(safe-area-inset-bottom)); }
+  .algow-credit-wrap { padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
   .wa-float { display: none; }
   .totop { right: 14px; bottom: calc(88px + env(safe-area-inset-bottom)); width: 46px; height: 46px; }
   .menu-open .totop { opacity: 0; visibility: hidden; }

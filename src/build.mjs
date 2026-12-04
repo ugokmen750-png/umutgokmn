@@ -10,7 +10,7 @@ import { brand, icon, swatch } from './svg.mjs';
 import { posts, blogUpdated } from './blog.mjs';
 
 const OUT = fileURLToPath(new URL('../public/', import.meta.url));
-const V = '23'; // önbellek kırıcı (css/js değişince artır)
+const V = '24'; // önbellek kırıcı (css/js değişince artır)
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const abs = (p) => site.url + p;
@@ -219,7 +219,13 @@ function footer() {
     <p>Copyright ${year} ${upper(site.name)} // Tüm hakları saklıdır.</p>
     <p><a href="/kurumsal/">Kurumsal</a> · <a href="/projeler/">Projeler</a> · <a href="/blog/">Blog</a> · <a href="/iletisim/">İletişim</a></p>
   </div>
-</footer>`;
+</footer>
+<div class="algow-credit-wrap">
+  <a class="algow-credit" href="https://algow.net" target="_blank" rel="noopener" aria-label="Algow tarafından tasarlandı ve geliştirildi">
+    <span>Tasarım &amp; Geliştirme</span>
+    <img src="/assets/img/algow-wordmark.webp" alt="Algow" width="44" height="15" loading="lazy" decoding="async">
+  </a>
+</div>`;
 }
 
 const floaters = () => `<a class="wa-float" href="${waLink()}" target="_blank" rel="noopener" aria-label="WhatsApp ile yazın">${icon('whatsapp')}</a>
